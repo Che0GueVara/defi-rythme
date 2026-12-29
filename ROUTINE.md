@@ -5,7 +5,7 @@ Créneaux, heure d'Espagne (Europe/Madrid) : `AAAA-MM-JJ-12`, `-16`, `-19` et `-
 1. `git pull`. Lire `journal.json`. Si le créneau actuel y est déjà, quel que soit son état : ne rien publier, s'arrêter.
 2. S'il existe une entrée `pret`, prendre celle-ci. N° 2 : prendre `videos/defi-2.mp4`, le copier dans `out/`, légende :
    `Monte le son et joue avec moi. Quel niveau t'a fait craquer ? #defi #rythme #jeu #challenge #pourtoi`
-3. Sinon, `node next.js` choisit n, geste et k. Quand le journal compte 56 vidéos à geste unique ou plus, lire d'abord les vues
+3. Sinon, `node next.js` choisit n, geste et k. Liam veut pousser les yeux (30/12/2026) : 2 vidéos sur 3, la troisième alterne pieds et mains. Quand le journal compte 56 vidéos à geste unique ou plus, lire d'abord les vues
    (Windsor, `tiktok_organic`, champs `video_caption`, `video_create_datetime`, `video_views_count`, 21 derniers jours), garder les vidéos de plus de 48 h,
    calculer la médiane par geste (#pieds, #mains, #clindoeil) et la passer : `node next.js '{"pieds":…,"mains":…,"yeux":…}'`.
    Si k dépasse le nombre d'accroches (`hooks`) ou de légendes (`caps`) de ce geste dans `daily.js`, en ajouter d'abord 3 nouvelles à la fin de chaque liste
