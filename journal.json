@@ -5,5 +5,5 @@
  {"n":4,"mv":"mains","k":1,"slot":"2026-12-29-19","etat":"poste"},
  {"n":5,"mv":"pieds","k":1,"slot":"2026-12-29-21","etat":"poste"},
  {"n":6,"mv":"yeux","k":2,"slot":"2026-12-30-extra","etat":"poste"},
- {"n":7,"mv":"yeux","k":3,"slot":"2026-12-30-extra2","etat":"en cours"}
+ {"n":7,"mv":"yeux","k":3,"slot":"2026-12-30-extra2","etat":"poste"}
 ]
