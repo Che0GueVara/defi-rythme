@@ -17,4 +17,4 @@ Créneaux, heure d'Espagne (Europe/Madrid) : `AAAA-MM-JJ-12`, `-16`, `-19` et `-
 8. Passer l'état à `poste` (ou `echec`), commit, push. En cas d'erreur ou de doute, ne pas republier : une vidéo en double est pire qu'un créneau vide.
 
 Un seul geste par vidéo (pieds, mains ou yeux), jamais de doigts. Musique toujours créée par `daily.js`, jamais de chanson existante.
-Air célèbre : seulement du domaine public, rejoué par nos synthés (`AIRS` dans `daily.js`). Vidéo 6 (yeux) : Grieg, publiée en plus à la demande de Liam le 30/12/2026 ; elle ne compte pour aucun créneau.
+Air célèbre : seulement du domaine public, rejoué par nos synthés (`AIRS` dans `daily.js`). Vidéo 6 (yeux) : Grieg, publiée en plus à la demande de Liam le 30/12/2026 ; elle ne compte pour aucun créneau. Vidéo 7 (yeux) : french cancan d'Offenbach, même chose.

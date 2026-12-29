@@ -11,14 +11,15 @@ const MOVES={
   caps:["Interdit de bouger les mains : seulement les yeux ! Tu as tenu combien de temps ?","Tu sais faire un clin d'œil des deux côtés ? On va vérifier","Filme ta tête pendant que tu joues, c'est encore plus drôle","L'œil gauche ou l'œil droit : lequel t'a lâché ?"],tag:'#clindoeil'}};
 const ENDS=["Combien d'erreurs ?|Dis-le en commentaire",'Tu as craqué à quel niveau ?|Dis-le en commentaire','Défie un ami !|Envoie-lui la vidéo','On refait avec quoi ?|Pieds, mains ou yeux'];
 /* Airs célèbres du domaine public, joués par nos propres synthés (jamais un enregistrement existant). Clé : numéro de la vidéo. */
-const AIRS={6:{mv:'yeux',g:'grieg',bpm:116,hook:'CET AIR CÉLÈBRE, AVEC TES YEUX !',cap:"Cet air, tu le connais forcément... Tes yeux tiennent jusqu'à la fin ? (Grieg, Dans l'antre du roi de la montagne)"}};
+const AIRS={6:{mv:'yeux',g:'grieg',bpm:116,hook:'CET AIR CÉLÈBRE, AVEC TES YEUX !',cap:"Cet air, tu le connais forcément... Tes yeux tiennent jusqu'à la fin ? (Grieg, Dans l'antre du roi de la montagne)"},
+ 7:{mv:'yeux',g:'cancan',bpm:126,hook:'LE FRENCH CANCAN... DES PAUPIÈRES !',cap:"Le french cancan, mais avec les paupières. Si on te regarde bizarrement, c'est normal"}};
 /* n : numéro de la vidéo (fixe le style) ; mv : pieds, mains ou yeux ; k : numéro dans la série de ce geste */
 function recipe(n,mv,k){const r=rnd(n*7919+13),pick=a=>a[Math.floor(r()*a.length)],M=MOVES[mv],air=AIRS[n]&&AIRS[n].mv===mv?AIRS[n]:null,g=air?air.g:M.g[(k-1)%M.g.length],who=PEOPLE[(n-1)%5],duo=DUO[(n*3)%4];
  const bpm=air?air.bpm:TEMPO[g]+Math.floor(r()*3)*2,base={bpm,b0:0,modes:[mv],title:`Défi ${M.nom} ${k}`,artist:'avec '+who.nom,hook:air?air.hook:M.hooks[(k-1)%M.hooks.length],end:ENDS[(n-1)%ENDS.length],seed:n*31+5,hard:0};
  let C,dur=62;for(;dur<78;dur+=.2){C=buildChart({...base,dur});const q=dur-C.notes.at(-1).t;if(q>1.9&&q<2.5)break}
  dur=Math.max(61.5,Math.round((C.notes.at(-1).t+2.2)*30)/30);C.dur=dur;
  return{n,mv,k,g,C,st:{...who,L:duo[0],R:duo[1],tile:['disque','carre','fleur','hexa'][n%4],hue:[0,40,-35,80,160,-70][(n-1)%6],off:(n-1)%5},caption:(air?air.cap:M.caps[(k-1)%M.caps.length])+' #defi #rythme #challenge '+M.tag+' #pourtoi'}}
-function makeSong(C,g,seed){if(g==='grieg')return songGrieg(C);const o=new Float32Array(Math.ceil(C.dur*SR)),b=C.beat,r=rnd(seed),hz=m=>440*2**((m-69)/12),key=Math.floor(r()*7)-3;
+function makeSong(C,g,seed){if(g==='grieg')return songGrieg(C);if(g==='cancan')return songCancan(C);const o=new Float32Array(Math.ceil(C.dur*SR)),b=C.beat,r=rnd(seed),hz=m=>440*2**((m-69)/12),key=Math.floor(r()*7)-3;
  const P=[[[57,60,64],[53,57,60],[48,55,64],[55,59,62]],[[57,60,64],[55,59,62],[53,57,60],[52,56,59]],[[53,57,60],[55,59,62],[57,60,64],[57,60,64]],[[50,53,57],[57,60,64],[52,55,59],[57,60,64]]],A=P[Math.floor(r()*4)],sc=[69,72,74,76,79,81,84];
  const riff=()=>{const a=[];let p=3;for(let i=0;i<16;i++){p=clamp(p+Math.floor(r()*5)-2,0,6);a.push(i%4===0||r()<(g==='chip'?.8:.55)?sc[p]:0)}a[15]=0;return a},R=[riff(),riff(),riff()];
  const end=C.notes.at(-1).t+b,N=Math.round((end-C.start)/b),lead=g==='chip'||g==='electro'?'sq':'tri',kick=(t,v=.8)=>tone(o,t,150,.2,v,{f2:46}),clap=(t,v=.34)=>noise(o,t,.13,v,.35,Math.round(t*99)),hat=(t,v=.16)=>noise(o,t,.05,v,.1,Math.round(t*77));
@@ -49,3 +50,24 @@ function songGrieg(C){const o=new Float32Array(Math.ceil(C.dur*SR)),b=C.beat,hz=
   if(s>=1)kick(t,s>=2?.75:.45);if(s>=2&&i%2)noise(o,t,.13,.3,.35,i+9);if(s>=1)noise(o,t+b/2,.05,.14,.1,i+50);if(s>=4){noise(o,t+b/4,.04,.09,.1,i);noise(o,t+b*.75,.04,.09,.1,i+7)}
   if(p===0&&s>=2)noise(o,t,.6,.2,.2,i+3);if(p===15&&s<S-1)for(let h=0;h<4;h++)noise(o,t+h*b/4,.07,.12+.06*h,.3,i+h)}
  kick(end,.9);noise(o,end,.8,.3,.2,5);for(const m of[40,52,59,64,67,71,76])tone(o,end,hz(m),1.4,.13,{type:'tri'});return o}
+/* Offenbach (1819-1880), Galop infernal d'Orphée aux Enfers (le french cancan) : 32 temps = 2 niveaux, on monte de tonalité à chaque tour. */
+function songCancan(C){const o=new Float32Array(Math.ceil(C.dur*SR)),b=C.beat,hz=m=>440*2**((m-69)/12),_=null;
+ const A=[0,_,_,_,2,5,4,2,7,_,7,_,7,9,4,5,2,_,2,_,2,5,4,2,0,12,11,9,7,5,4,2],B=[...A.slice(0,24),0,7,2,4,0,_,_,_],KEY=[62,64,67,69],DOM=[0,1,0,0,1,1,0,1],DOM2=[0,1,0,0,1,1,0,0];
+ const end=C.notes.at(-1).t+b,N=Math.round((end-C.start)/b),S=C.secs.length,kick=(t,v)=>tone(o,t,150,.2,v,{f2:46});
+ const sifflet=(t,d,f1,f2,v)=>{let p=0;const n=Math.round(d*SR),j0=Math.round(t*SR);for(let i=0;i<n;i++){const j=j0+i,u=i/n;if(j<0||j>=o.length)continue;p+=(f1*(f2/f1)**u*(1+.012*Math.sin(i/SR*40)))/SR;o[j]+=Math.sin(p*6.2832)*v*Math.min(1,u*20,(1-u)*12)}};
+ const boing=t=>{let p=0;const n=Math.round(.45*SR),j0=Math.round(t*SR);for(let i=0;i<n;i++){const j=j0+i,u=i/n;if(j<0||j>=o.length)continue;p+=(170+150*u+70*Math.sin(u*u*70))/SR;o[j]+=(2*Math.abs(2*(p%1)-1)-1)*.3*(1-u)}};
+ for(let k=-4;k<0;k++){const t=C.start+k*b;kick(t,.5);noise(o,t+b/2,.05,.2,.1,k+9);tone(o,t,k===-1?1175:880,.12,.22)}
+ sifflet(C.start-2*b,1.9*b,400,1500,.16);
+ for(let i=0;i<N;i++){const t=C.start+i*b,s=Math.min(S-1,Math.floor(i/16)),p=i%16,X=s%2?B:A,key=KEY[Math.min(3,Math.floor(s/2))],dom=(s%2?DOM2:DOM)[Math.floor(p/2)],calme=s===4&&p<8,top=s>=S-2;
+  const root=(dom?key+7:key)-24,lo=root>50?root-12:root;
+  tone(o,t,hz(lo),b*.3,.3,{type:'tri'});tone(o,t+b/2,hz(lo+12),b*.35,.3,{type:'tri'});
+  for(const m of dom?[7,11,14,17]:[7,12,16])tone(o,t+b/2,hz(key-12+m),b*.3,.05,{type:'sq'});
+  for(let h=0;h<2;h++){const v=X[p*2+h];if(v===_)continue;let l=1;while(l<4&&p*2+h+l<32&&X[p*2+h+l]===_)l++;const u=t+h*b/2,d=b/2*l*(l>1?1:1.25),m=key+v;
+   tone(o,u,hz(m+(top?0:12)),d,.27,{type:'tri'});tone(o,u,hz(m),d*.8,.11,{type:'sq'});if(top)tone(o,u,hz(m+12),d,.16,{type:'tri'});
+   if(s>=2&&l===1)tone(o,u+b/4,hz(m+12),b*.2,.07,{type:'tri'})}
+  if(!calme){kick(t,s?.85:.6);if(i%2)noise(o,t,.13,.34,.35,i+9);if(s>=6)noise(o,t+b/2,.09,.18,.3,i+31)}
+  noise(o,t+b/2,.05,.2,.1,i+50);if(s>=1)for(const h of[.25,.75])noise(o,t+h*b,.04,.08,.1,i+h*8);
+  if(p===0&&s){noise(o,t,.6,.22,.2,i+3);boing(t-b)}
+  if(p===14&&s<S-1)sifflet(t,1.8*b,s%2?500:1500,s%2?1600:450,.12);
+  if(p===15)for(let h=0;h<4;h++)noise(o,t+h*b/4,.07,.14+.06*h,.3,i+h)}
+ kick(end,.9);noise(o,end,.8,.3,.2,5);for(const m of[45,57,61,64,69,73,76,81])tone(o,end,hz(m),1.3,.12,{type:'tri'});sifflet(end+b,.9,1500,250,.14);boing(end+b+.9);return o}
