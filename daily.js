@@ -10,13 +10,15 @@ const MOVES={
  yeux:{nom:'yeux',g:['reggaeton','funk'],hooks:['JOUE AVEC TES YEUX !','TU SAIS FAIRE UN CLIN D\'ŒIL ?','UN ŒIL APRÈS L\'AUTRE...','NE TOUCHE À RIEN : CLIGNE !','TON VISAGE VA BUGGER'],
   caps:["Interdit de bouger les mains : seulement les yeux ! Tu as tenu combien de temps ?","Tu sais faire un clin d'œil des deux côtés ? On va vérifier","Filme ta tête pendant que tu joues, c'est encore plus drôle","L'œil gauche ou l'œil droit : lequel t'a lâché ?"],tag:'#clindoeil'}};
 const ENDS=["Combien d'erreurs ?|Dis-le en commentaire",'Tu as craqué à quel niveau ?|Dis-le en commentaire','Défie un ami !|Envoie-lui la vidéo','On refait avec quoi ?|Pieds, mains ou yeux'];
+/* Airs célèbres du domaine public, joués par nos propres synthés (jamais un enregistrement existant). Clé : numéro de la vidéo. */
+const AIRS={6:{mv:'yeux',g:'grieg',bpm:116,hook:'CET AIR CÉLÈBRE, AVEC TES YEUX !',cap:"Cet air, tu le connais forcément... Tes yeux tiennent jusqu'à la fin ? (Grieg, Dans l'antre du roi de la montagne)"}};
 /* n : numéro de la vidéo (fixe le style) ; mv : pieds, mains ou yeux ; k : numéro dans la série de ce geste */
-function recipe(n,mv,k){const r=rnd(n*7919+13),pick=a=>a[Math.floor(r()*a.length)],M=MOVES[mv],g=M.g[(k-1)%M.g.length],who=PEOPLE[(n-1)%5],duo=DUO[(n*3)%4];
- const bpm=TEMPO[g]+Math.floor(r()*3)*2,base={bpm,b0:0,modes:[mv],title:`Défi ${M.nom} ${k}`,artist:'avec '+who.nom,hook:M.hooks[(k-1)%M.hooks.length],end:ENDS[(n-1)%ENDS.length],seed:n*31+5,hard:0};
+function recipe(n,mv,k){const r=rnd(n*7919+13),pick=a=>a[Math.floor(r()*a.length)],M=MOVES[mv],air=AIRS[n]&&AIRS[n].mv===mv?AIRS[n]:null,g=air?air.g:M.g[(k-1)%M.g.length],who=PEOPLE[(n-1)%5],duo=DUO[(n*3)%4];
+ const bpm=air?air.bpm:TEMPO[g]+Math.floor(r()*3)*2,base={bpm,b0:0,modes:[mv],title:`Défi ${M.nom} ${k}`,artist:'avec '+who.nom,hook:air?air.hook:M.hooks[(k-1)%M.hooks.length],end:ENDS[(n-1)%ENDS.length],seed:n*31+5,hard:0};
  let C,dur=62;for(;dur<78;dur+=.2){C=buildChart({...base,dur});const q=dur-C.notes.at(-1).t;if(q>1.9&&q<2.5)break}
  dur=Math.max(61.5,Math.round((C.notes.at(-1).t+2.2)*30)/30);C.dur=dur;
- return{n,mv,k,g,C,st:{...who,L:duo[0],R:duo[1],tile:['disque','carre','fleur','hexa'][n%4],hue:[0,40,-35,80,160,-70][(n-1)%6],off:(n-1)%5},caption:M.caps[(k-1)%M.caps.length]+' #defi #rythme #challenge '+M.tag+' #pourtoi'}}
-function makeSong(C,g,seed){const o=new Float32Array(Math.ceil(C.dur*SR)),b=C.beat,r=rnd(seed),hz=m=>440*2**((m-69)/12),key=Math.floor(r()*7)-3;
+ return{n,mv,k,g,C,st:{...who,L:duo[0],R:duo[1],tile:['disque','carre','fleur','hexa'][n%4],hue:[0,40,-35,80,160,-70][(n-1)%6],off:(n-1)%5},caption:(air?air.cap:M.caps[(k-1)%M.caps.length])+' #defi #rythme #challenge '+M.tag+' #pourtoi'}}
+function makeSong(C,g,seed){if(g==='grieg')return songGrieg(C);const o=new Float32Array(Math.ceil(C.dur*SR)),b=C.beat,r=rnd(seed),hz=m=>440*2**((m-69)/12),key=Math.floor(r()*7)-3;
  const P=[[[57,60,64],[53,57,60],[48,55,64],[55,59,62]],[[57,60,64],[55,59,62],[53,57,60],[52,56,59]],[[53,57,60],[55,59,62],[57,60,64],[57,60,64]],[[50,53,57],[57,60,64],[52,55,59],[57,60,64]]],A=P[Math.floor(r()*4)],sc=[69,72,74,76,79,81,84];
  const riff=()=>{const a=[];let p=3;for(let i=0;i<16;i++){p=clamp(p+Math.floor(r()*5)-2,0,6);a.push(i%4===0||r()<(g==='chip'?.8:.55)?sc[p]:0)}a[15]=0;return a},R=[riff(),riff(),riff()];
  const end=C.notes.at(-1).t+b,N=Math.round((end-C.start)/b),lead=g==='chip'||g==='electro'?'sq':'tri',kick=(t,v=.8)=>tone(o,t,150,.2,v,{f2:46}),clap=(t,v=.34)=>noise(o,t,.13,v,.35,Math.round(t*99)),hat=(t,v=.16)=>noise(o,t,.05,v,.1,Math.round(t*77));
@@ -30,3 +32,20 @@ function makeSong(C,g,seed){const o=new Float32Array(Math.ceil(C.dur*SR)),b=C.be
   const mel=R[Math.floor(sec/2)%3];for(let h=0;h<2;h++){const m=mel[(p*2+h)%16];if(m)tone(o,t+h*b/2,hz(m+up),b*.75,.14,{type:lead})}
   if(C.secs.some(s=>s.i&&Math.abs(s.s-b-t)<.02))for(let h=0;h<4;h++)noise(o,t+h*b/4,.07,.14+.06*h,.3,i+h)}
  kick(end);for(const m of[45,57,64,69,72,76])tone(o,end,hz(m+key),1.4,.12,{type:'tri'});return o}
+/* Grieg (1843-1907), Dans l'antre du roi de la montagne : une phrase de 16 temps par niveau, de plus en plus fort. Mi mineur. */
+function songGrieg(C){const o=new Float32Array(Math.ceil(C.dur*SR)),b=C.beat,hz=m=>440*2**((m-69)/12),_=null;
+ const A=[0,2,3,5,7,3,7,_,6,2,6,_,5,1,5,_,0,2,3,5,7,3,7,12,10,7,3,7,10,_,_,_],B=[0,2,4,5,7,4,7,_,8,4,8,_,7,4,7,_,0,2,4,5,7,4,7,_,8,4,8,_,7,_,_,_].map(v=>v===_?_:v+7);
+ const F=[A,A,B,B],kick=(t,v)=>tone(o,t,150,.2,v,{f2:46}),end=C.notes.at(-1).t+b,N=Math.round((end-C.start)/b),S=C.secs.length;
+ for(let k=-4;k<0;k++){const t=C.start+k*b;noise(o,t,.05,.2,.1,k+9);tone(o,t,k===-1?1319:988,.12,.22)}
+ for(let i=0;i<N;i++){const t=C.start+i*b,s=Math.min(S-1,Math.floor(i/16)),p=i%16,f=s/(S-1),X=s<4?F[s]:A,dom=X===B,oct=s>=S-2?12:0,g=.75+.35*f;
+  // basse pizzicato : tonique / quinte
+  const root=dom?47:40,bar=Math.floor(p/4),n0=!dom&&bar===3?43:root;tone(o,t,hz(i%2?n0+7:n0),b*.5,.34*g,{type:'tri'});tone(o,t,hz((i%2?n0+7:n0)+12),b*.35,.16*g,{type:'tri'});
+  // accords à contretemps
+  const c=dom?[59,63,66]:bar===3?[59,62,67]:[59,64,67];if(s>=1)for(const m of c)tone(o,t+b/2,hz(m),b*.35,.05+.03*f,{type:'sq'});
+  // mélodie
+  for(let h=0;h<2;h++){const v=X[p*2+h];if(v===_)continue;const u=t+h*b/2,long=X[(p*2+h+1)%32]===_;tone(o,u,hz(64+v+oct),b*(long?.95:.6),.3*g,{type:'tri'});tone(o,u,hz(64+v),b*(long?.7:.42),.09*g,{type:'sq'});
+   if(s>=S-3)tone(o,u+b/4,hz(64+v+oct),b*.22,.12,{type:'tri'})}
+  // batterie qui s'ajoute niveau après niveau
+  if(s>=1)kick(t,s>=2?.75:.45);if(s>=2&&i%2)noise(o,t,.13,.3,.35,i+9);if(s>=1)noise(o,t+b/2,.05,.14,.1,i+50);if(s>=4){noise(o,t+b/4,.04,.09,.1,i);noise(o,t+b*.75,.04,.09,.1,i+7)}
+  if(p===0&&s>=2)noise(o,t,.6,.2,.2,i+3);if(p===15&&s<S-1)for(let h=0;h<4;h++)noise(o,t+h*b/4,.07,.12+.06*h,.3,i+h)}
+ kick(end,.9);noise(o,end,.8,.3,.2,5);for(const m of[40,52,59,64,67,71,76])tone(o,end,hz(m),1.4,.13,{type:'tri'});return o}
