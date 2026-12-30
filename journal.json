@@ -8,5 +8,6 @@
  {"n":7,"mv":"yeux","k":3,"slot":"2026-12-30-extra2","etat":"poste"},
  {"n":8,"mv":"yeux","k":4,"slot":"2026-12-30-12","etat":"poste"},
  {"n":9,"mv":"mains","k":2,"slot":"2026-12-30-16","etat":"poste"},
- {"n":10,"mv":"yeux","k":5,"slot":"2026-12-30-19","etat":"poste"}
+ {"n":10,"mv":"yeux","k":5,"slot":"2026-12-30-19","etat":"poste"},
+ {"n":11,"mv":"yeux","k":6,"slot":"2026-12-30-21","etat":"en cours"}
 ]
